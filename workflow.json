@@ -1,0 +1,81 @@
+{
+  "name": "Local QA Ticket Test-Case Draft",
+  "nodes": [
+    {
+      "id": "a6a6f38d-8a24-4a2c-bb11-000000000001",
+      "name": "QA Ticket Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        240,
+        300
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "qa-ticket-draft",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "a6a6f38d-8a24-4a2c-bb11-000000000002",
+      "name": "Validate and Draft",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const incoming = $input.first().json;\nlet payload = incoming && Object.prototype.hasOwnProperty.call(incoming, \"body\")\n  ? incoming.body\n  : incoming;\n\nif (typeof payload === \"string\") {\n  try {\n    payload = JSON.parse(payload);\n  } catch (error) {\n    return [{ json: { statusCode: 400, body: { ok: false, requiresHumanApproval: true, errors: [\"Request body must contain valid JSON.\"] } } }];\n  }\n}\n\nconst errors = [];\nif (!payload || typeof payload !== \"object\" || Array.isArray(payload)) {\n  errors.push(\"Request body must be a JSON object.\");\n} else {\n  const requiredStrings = [\n    [\"ticketId\", 100],\n    [\"title\", 200],\n    [\"description\", 5000],\n  ];\n  for (const [field, maxLength] of requiredStrings) {\n    if (typeof payload[field] !== \"string\" || payload[field].trim().length === 0) {\n      errors.push(`${field} must be a non-empty string.`);\n    } else if (payload[field].trim().length > maxLength) {\n      errors.push(`${field} must be at most ${maxLength} characters.`);\n    }\n  }\n  if (!Array.isArray(payload.acceptanceCriteria) || payload.acceptanceCriteria.length === 0) {\n    errors.push(\"acceptanceCriteria must be a non-empty array of strings.\");\n  } else {\n    if (payload.acceptanceCriteria.length > 20) {\n      errors.push(\"acceptanceCriteria must contain no more than 20 items.\");\n    }\n    payload.acceptanceCriteria.forEach((criterion, index) => {\n      if (typeof criterion !== \"string\" || criterion.trim().length === 0) {\n        errors.push(`acceptanceCriteria[${index}] must be a non-empty string.`);\n      } else if (criterion.trim().length > 1000) {\n        errors.push(`acceptanceCriteria[${index}] must be at most 1000 characters.`);\n      }\n    });\n  }\n}\n\nif (errors.length > 0) {\n  return [{ json: { statusCode: 400, body: { ok: false, requiresHumanApproval: true, errors } } }];\n}\n\nconst ticketId = payload.ticketId.trim();\nconst title = payload.title.trim();\nconst description = payload.description.trim();\nconst criteria = payload.acceptanceCriteria.map((criterion) => criterion.trim());\nconst testCases = criteria.map((criterion, index) => ({\n  testCaseId: `${ticketId}-TC-${String(index + 1).padStart(2, \"0\")}`,\n  title: `Verify acceptance criterion ${index + 1}: ${criterion}`,\n  preconditions: [description],\n  steps: [\n    \"Set up the behavior described by the QA ticket.\",\n    \"Perform the action relevant to this acceptance criterion.\",\n    \"Observe the resulting behavior.\",\n  ],\n  expectedResult: criterion,\n  traceability: {\n    ticketId,\n    acceptanceCriterionIndex: index + 1,\n    acceptanceCriterion: criterion,\n  },\n  requiresHumanApproval: true,\n}));\n\nreturn [{\n  json: {\n    statusCode: 200,\n    body: {\n      ok: true,\n      draftStatus: \"pending_human_review\",\n      requiresHumanApproval: true,\n      source: { ticketId, title, description },\n      testCases,\n      notice: \"Draft only: review and approve manually before use. No tests were executed.\",\n    },\n  },\n}];"
+      }
+    },
+    {
+      "id": "a6a6f38d-8a24-4a2c-bb11-000000000003",
+      "name": "Return JSON",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        300
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json.body }}",
+        "options": {
+          "responseCode": "={{ $json.statusCode }}"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "QA Ticket Webhook": {
+      "main": [
+        [
+          {
+            "node": "Validate and Draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate and Draft": {
+      "main": [
+        [
+          {
+            "node": "Return JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "c8ba390c-0049-4fde-a16e-000000000001"
+}

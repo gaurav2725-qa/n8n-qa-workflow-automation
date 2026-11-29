@@ -1,0 +1,14 @@
+{
+  "name": "n8n-qa-workflow-automation",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Offline-validated local n8n webhook for traceable QA test-case drafts.",
+  "scripts": {
+    "validate": "node scripts/validate-workflow.js",
+    "test": "npm run validate && node --test",
+    "check": "npm test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

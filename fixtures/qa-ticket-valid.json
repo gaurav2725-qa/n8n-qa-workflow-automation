@@ -1,0 +1,10 @@
+{
+  "ticketId": "QA-1042",
+  "title": "Password reset email",
+  "description": "A registered user can request a password reset from the sign-in page.",
+  "acceptanceCriteria": [
+    "Submitting a registered email address shows a neutral confirmation message.",
+    "The reset link expires after 30 minutes.",
+    "A reset link cannot be used more than once."
+  ]
+}
