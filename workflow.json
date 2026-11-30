@@ -3,7 +3,7 @@
   "nodes": [
     {
       "id": "a6a6f38d-8a24-4a2c-bb11-000000000001",
-      "name": "QA Ticket Webhook",
+      "name": "QA-Ticket-Webhook",
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.1,
       "position": [
@@ -50,7 +50,7 @@
     }
   ],
   "connections": {
-    "QA Ticket Webhook": {
+    "QA-Ticket-Webhook": {
       "main": [
         [
           {

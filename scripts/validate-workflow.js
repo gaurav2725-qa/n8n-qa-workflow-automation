@@ -17,7 +17,7 @@ assert.deepEqual(nodes.map((node) => node.type).sort(), [
 ].sort(), 'only local webhook, code, and response nodes are permitted');
 assert.equal(nodes.length, 3, 'workflow must contain exactly three nodes');
 
-const webhook = byName.get('QA Ticket Webhook');
+const webhook = byName.get('QA-Ticket-Webhook');
 const code = byName.get('Validate and Draft');
 const respond = byName.get('Return JSON');
 assert.ok(webhook && code && respond, 'required nodes must exist');
@@ -28,7 +28,7 @@ assert.equal(code.parameters.mode, 'runOnceForAllItems');
 assert.equal(respond.parameters.respondWith, 'json');
 assert.equal(respond.parameters.responseBody, '={{ $json.body }}');
 assert.equal(respond.parameters.options.responseCode, '={{ $json.statusCode }}');
-assert.deepEqual(workflow.connections['QA Ticket Webhook'].main[0][0], {
+assert.deepEqual(workflow.connections['QA-Ticket-Webhook'].main[0][0], {
   node: 'Validate and Draft', type: 'main', index: 0,
 });
 assert.deepEqual(workflow.connections['Validate and Draft'].main[0][0], {
