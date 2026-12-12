@@ -4,6 +4,22 @@ This repository contains an importable n8n workflow that accepts a QA-ticket JSO
 
 The workflow is deliberately limited to three nodes: Webhook → Code → Respond to Webhook. It has no Jira/Slack integrations, credential requirements, external network calls, or test-execution nodes. It only drafts cases; a person must review/approve them, and no generated tests are run.
 
+## Description and workflow
+
+**Description:** A local n8n workflow that validates a QA-ticket JSON payload and drafts traceable test cases
+without external services or automatic test execution.
+
+**Workflow:**
+1. The webhook receives ticket fields and acceptance criteria.
+2. The Code node validates the payload and creates one draft per acceptance criterion,
+   preserving its source reference.
+3. The response marks successful drafts as pending human review; a person must review them
+   before downstream use.
+
+**Run and validate:** Run `npm test` for offline validation. For runtime use, import
+   `workflow.json` into a local n8n instance, activate it, and POST a fixture payload to
+   the URL displayed by n8n.
+
 ## Offline checks (no n8n or credentials required)
 
 Requires Node.js 20 or newer. From this directory:
